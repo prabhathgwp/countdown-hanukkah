@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Deep royal blue and luminous silver Hanukkah countdown with menorah candles lighting one by one." />
+  <title>Hanukkah Countdown</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=David+Libre:wght@500;700&family=Plus+Jakarta+Sans:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+
+  <!-- Minimal Controls -->
+  <div class="controls" role="toolbar" aria-label="Countdown controls">
+    <button id="sound-btn" class="ctrl-btn" type="button" aria-pressed="false" aria-label="Toggle silver crystal chime" title="Sound: Off">
+      <svg class="icon-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M11 5L6 9H2v6h4l5 4V5z" />
+        <line x1="23" y1="9" x2="17" y2="15" />
+        <line x1="17" y1="9" x2="23" y2="15" />
+      </svg>
+      <svg class="icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M11 5L6 9H2v6h4l5 4V5z" />
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+      </svg>
+    </button>
+    <button id="share-btn" class="ctrl-btn" type="button" aria-label="Copy link" title="Copy Link">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="18" cy="5" r="3" />
+        <circle cx="6" cy="12" r="3" />
+        <circle cx="18" cy="19" r="3" />
+        <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+        <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+      </svg>
+    </button>
+    <button id="fullscreen-btn" class="ctrl-btn" type="button" aria-label="Toggle fullscreen" title="Fullscreen">
+      <svg class="icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="15 3 21 3 21 9" />
+        <polyline points="9 21 3 21 3 15" />
+        <line x1="21" y1="3" x2="14" y2="10" />
+        <line x1="3" y1="21" x2="10" y2="14" />
+      </svg>
+      <svg class="icon-compress" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="4 14 10 14 10 20" />
+        <polyline points="20 10 14 10 14 4" />
+        <line x1="14" y1="10" x2="21" y2="3" />
+        <line x1="3" y1="21" x2="10" y2="14" />
+      </svg>
+    </button>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="final-pulse" class="final-pulse" aria-hidden="true"></div>
+
+  <main class="stage" id="stage">
+    <!-- Animated 9-Branch Silver Menorah (Candles Light One by One) -->
+    <div class="menorah-wrap" aria-hidden="true">
+      <svg class="menorah-svg" viewBox="0 0 320 140">
+        <!-- Silver Branches -->
+        <g fill="none" stroke="#c8d8ec" stroke-width="3.2" stroke-linecap="round">
+          <path d="M32,56 Q32,106 160,106 Q288,106 288,56" />
+          <path d="M64,56 Q64,96 160,96 Q256,96 256,56" />
+          <path d="M96,56 Q96,86 160,86 Q224,86 224,56" />
+          <path d="M128,56 Q128,76 160,76 Q192,76 192,56" />
+          <line x1="160" y1="38" x2="160" y2="126" stroke-width="4.5" />
+          <path d="M122,130 Q160,118 198,130 Z" fill="#c8d8ec" stroke="none" />
+        </g>
+        <!-- Candles (8 Branches + Tall Center Shamash) -->
+        <g fill="#f0f6ff">
+          <rect x="29" y="34" width="6" height="22" rx="2" />
+          <rect x="61" y="34" width="6" height="22" rx="2" />
+          <rect x="93" y="34" width="6" height="22" rx="2" />
+          <rect x="125" y="34" width="6" height="22" rx="2" />
+          <rect x="157" y="16" width="6" height="24" rx="2" fill="#d8e6f8" />
+          <rect x="189" y="34" width="6" height="22" rx="2" />
+          <rect x="221" y="34" width="6" height="22" rx="2" />
+          <rect x="253" y="34" width="6" height="22" rx="2" />
+          <rect x="285" y="34" width="6" height="22" rx="2" />
+        </g>
+        <!-- Flames (Shamash always lit, 1..8 light progressively via JS) -->
+        <g id="menorah-flames">
+          <path class="m-flame lit" data-candle="0" d="M160,15 C155,7 159,0 160,0 C161,0 165,7 160,15 Z" />
+          <path class="m-flame" data-candle="1" d="M288,33 C283,25 287,18 288,18 C289,18 293,25 288,33 Z" />
+          <path class="m-flame" data-candle="2" d="M256,33 C251,25 255,18 256,18 C257,18 261,25 256,33 Z" />
+          <path class="m-flame" data-candle="3" d="M224,33 C219,25 223,18 224,18 C225,18 229,25 224,33 Z" />
+          <path class="m-flame" data-candle="4" d="M192,33 C187,25 191,18 192,18 C193,18 197,25 192,33 Z" />
+          <path class="m-flame" data-candle="5" d="M128,33 C123,25 127,18 128,18 C129,18 133,25 128,33 Z" />
+          <path class="m-flame" data-candle="6" d="M96,33 C91,25 95,18 96,18 C97,18 101,25 96,33 Z" />
+          <path class="m-flame" data-candle="7" d="M64,33 C59,25 63,18 64,18 C65,18 69,25 64,33 Z" />
+          <path class="m-flame" data-candle="8" d="M32,33 C27,25 31,18 32,18 C33,18 37,25 32,33 Z" />
+        </g>
+      </svg>
+    </div>
+
+    <header class="hero-header">
+      <p class="eyebrow" id="target-date-label">25 Kislev · Festival of Lights</p>
+      <h1 class="title">Hanukkah</h1>
+      <div id="milestone-badge" class="milestone-badge" hidden></div>
+    </header>
+
+    <!-- Crystal Silver-Beveled Cards -->
+    <section class="countdown" id="countdown" aria-live="polite" aria-atomic="true" aria-label="Time remaining until Hanukkah">
+      <div class="silver-card" data-unit="days">
+        <div class="digits" id="days-digits"></div>
+        <span class="unit-label">Days</span>
+      </div>
+      <div class="silver-card" data-unit="hours">
+        <div class="digits" id="hours-digits"></div>
+        <span class="unit-label">Hours</span>
+      </div>
+      <div class="silver-card" data-unit="minutes">
+        <div class="digits" id="minutes-digits"></div>
+        <span class="unit-label">Minutes</span>
+      </div>
+      <div class="silver-card" data-unit="seconds">
+        <div class="digits" id="seconds-digits"></div>
+        <span class="unit-label">Seconds</span>
+      </div>
+    </section>
+
+    <div class="progress-wrap" aria-label="Progress toward Hanukkah">
+      <div class="progress-meta">
+        <span id="progress-label">Eight nights of light approaching</span>
+        <span id="progress-percent">0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+    </div>
+
+    <p class="fact-line" id="fact-text" aria-live="polite"></p>
+  </main>
+
+  <section class="celebration" id="celebration" aria-live="assertive" hidden>
+    <div class="celebration-card">
+      <p class="celebration-hebrew">חג חנוכה שמח</p>
+      <h2 class="celebration-title">Happy Hanukkah!</h2>
+      <p class="celebration-sub">May all eight nights shine bright with warmth, miracles, laughter, and silver starlight.</p>
+      <p class="celebration-hint">Tap anywhere for shimmering silver starlight</p>
+    </div>
+  </section>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
